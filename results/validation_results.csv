@@ -1,0 +1,5 @@
+model,baseline_cv_roc_auc,tuned_cv_roc_auc,cv_std,cv_improvement,training_seconds,best_parameters
+XGBoost,0.7569652697292547,0.7829201262178731,0.005828798200848373,0.025954856488618394,46.05947150004795,"{""subsample"": 0.8, ""reg_lambda"": 10, ""n_estimators"": 500, ""min_child_weight"": 1, ""max_depth"": 6, ""learning_rate"": 0.01, ""colsample_bytree"": 0.7}"
+LightGBM,0.7767575442778296,0.7826544313753884,0.0067058144881062464,0.005896887097558756,59.96248689998174,"{""subsample_freq"": 1, ""subsample"": 0.8, ""reg_lambda"": 1, ""num_leaves"": 31, ""n_estimators"": 200, ""min_child_samples"": 60, ""max_depth"": -1, ""learning_rate"": 0.01, ""colsample_bytree"": 0.8}"
+Random Forest,0.7564194467015832,0.7810024839603064,0.0067894091210405376,0.02458303725872313,910.233387299988,"{""n_estimators"": 150, ""min_samples_split"": 10, ""min_samples_leaf"": 10, ""max_features"": ""sqrt"", ""max_depth"": 12, ""class_weight"": null}"
+Logistic Regression,0.7183114309777819,0.7190348914581807,0.01686276610114967,0.0007234604803987299,10.832239900017157,"{""classifier__class_weight"": ""balanced"", ""classifier__C"": 0.1}"

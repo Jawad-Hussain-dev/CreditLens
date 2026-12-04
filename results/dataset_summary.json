@@ -1,0 +1,10 @@
+{
+    "total_observations": 30000,
+    "input_features": 19,
+    "missing_values": 0,
+    "repeated_financial_profiles": 817,
+    "exact_duplicate_records": 732,
+    "training_observations": 23955,
+    "test_observations": 6045,
+    "default_rate": 0.2212
+}

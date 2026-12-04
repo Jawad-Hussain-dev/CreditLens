@@ -1,0 +1,39 @@
+{
+    "model_name": "XGBoost",
+    "selection_metric": "CV ROC-AUC",
+    "cv_roc_auc": 0.7829201262178731,
+    "cv_std": 0.005828798200848373,
+    "best_parameters": {
+        "subsample": 0.8,
+        "reg_lambda": 10,
+        "n_estimators": 500,
+        "min_child_weight": 1,
+        "max_depth": 6,
+        "learning_rate": 0.01,
+        "colsample_bytree": 0.7
+    },
+    "features": [
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_2",
+        "PAY_3",
+        "PAY_4",
+        "PAY_5",
+        "PAY_6",
+        "BILL_AMT1",
+        "BILL_AMT2",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "BILL_AMT6",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT4",
+        "PAY_AMT5",
+        "PAY_AMT6"
+    ],
+    "positive_class": 1,
+    "classification_threshold": 0.5,
+    "random_state": 42
+}

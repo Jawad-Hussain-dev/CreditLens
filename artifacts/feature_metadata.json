@@ -1,0 +1,187 @@
+{
+    "dataset_rows": 30000,
+    "number_of_features": 19,
+    "features": [
+        "LIMIT_BAL",
+        "PAY_0",
+        "PAY_2",
+        "PAY_3",
+        "PAY_4",
+        "PAY_5",
+        "PAY_6",
+        "BILL_AMT1",
+        "BILL_AMT2",
+        "BILL_AMT3",
+        "BILL_AMT4",
+        "BILL_AMT5",
+        "BILL_AMT6",
+        "PAY_AMT1",
+        "PAY_AMT2",
+        "PAY_AMT3",
+        "PAY_AMT4",
+        "PAY_AMT5",
+        "PAY_AMT6"
+    ],
+    "feature_labels": {
+        "LIMIT_BAL": "Credit limit",
+        "PAY_0": "September repayment status",
+        "PAY_2": "August repayment status",
+        "PAY_3": "July repayment status",
+        "PAY_4": "June repayment status",
+        "PAY_5": "May repayment status",
+        "PAY_6": "April repayment status",
+        "BILL_AMT1": "September bill amount",
+        "PAY_AMT1": "September payment amount",
+        "BILL_AMT2": "August bill amount",
+        "PAY_AMT2": "August payment amount",
+        "BILL_AMT3": "July bill amount",
+        "PAY_AMT3": "July payment amount",
+        "BILL_AMT4": "June bill amount",
+        "PAY_AMT4": "June payment amount",
+        "BILL_AMT5": "May bill amount",
+        "PAY_AMT5": "May payment amount",
+        "BILL_AMT6": "April bill amount",
+        "PAY_AMT6": "April payment amount"
+    },
+    "target": "DEFAULT",
+    "random_state": 42,
+    "train_rows": 23955,
+    "test_rows": 6045,
+    "train_default_rate": 0.22070548945940305,
+    "test_default_rate": 0.22315963606286188,
+    "feature_statistics": {
+        "LIMIT_BAL": {
+            "min": 10000.0,
+            "max": 1000000.0,
+            "mean": 166511.36213734085,
+            "median": 140000.0,
+            "std": 129074.41616913704
+        },
+        "PAY_0": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.01957837612189522,
+            "median": 0.0,
+            "std": 1.116564049594667
+        },
+        "PAY_2": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.12840743059903986,
+            "median": 0.0,
+            "std": 1.1934637808724557
+        },
+        "PAY_3": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.16138593195575038,
+            "median": 0.0,
+            "std": 1.1914168350207126
+        },
+        "PAY_4": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.21548737215612607,
+            "median": 0.0,
+            "std": 1.1590126267881815
+        },
+        "PAY_5": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.2648298893759132,
+            "median": 0.0,
+            "std": 1.1224205849486815
+        },
+        "PAY_6": {
+            "min": -2.0,
+            "max": 8.0,
+            "mean": -0.2902525568774786,
+            "median": 0.0,
+            "std": 1.1382822502600265
+        },
+        "BILL_AMT1": {
+            "min": -165580.0,
+            "max": 964511.0,
+            "mean": 51109.38697557921,
+            "median": 22352.0,
+            "std": 73381.77966329873
+        },
+        "BILL_AMT2": {
+            "min": -33350.0,
+            "max": 983931.0,
+            "mean": 49149.90181590482,
+            "median": 21127.0,
+            "std": 71029.15430973486
+        },
+        "BILL_AMT3": {
+            "min": -46127.0,
+            "max": 1664089.0,
+            "mean": 47018.33082863703,
+            "median": 20123.0,
+            "std": 69348.12162381959
+        },
+        "BILL_AMT4": {
+            "min": -170000.0,
+            "max": 891586.0,
+            "mean": 43248.41114589856,
+            "median": 19088.0,
+            "std": 64177.9831945179
+        },
+        "BILL_AMT5": {
+            "min": -81334.0,
+            "max": 927171.0,
+            "mean": 40322.606178250884,
+            "median": 18130.0,
+            "std": 60907.37152621641
+        },
+        "BILL_AMT6": {
+            "min": -339603.0,
+            "max": 961664.0,
+            "mean": 38893.32302233354,
+            "median": 17175.0,
+            "std": 59557.71590023064
+        },
+        "PAY_AMT1": {
+            "min": 0.0,
+            "max": 873552.0,
+            "mean": 5663.046879565853,
+            "median": 2100.0,
+            "std": 16956.01614179166
+        },
+        "PAY_AMT2": {
+            "min": 0.0,
+            "max": 1684259.0,
+            "mean": 5995.038321853475,
+            "median": 2014.0,
+            "std": 24441.751821073365
+        },
+        "PAY_AMT3": {
+            "min": 0.0,
+            "max": 896040.0,
+            "mean": 5213.015946566479,
+            "median": 1800.0,
+            "std": 17671.14922290637
+        },
+        "PAY_AMT4": {
+            "min": 0.0,
+            "max": 621000.0,
+            "mean": 4791.637779169276,
+            "median": 1500.0,
+            "std": 15645.83554018253
+        },
+        "PAY_AMT5": {
+            "min": 0.0,
+            "max": 426529.0,
+            "mean": 4839.982926320184,
+            "median": 1505.0,
+            "std": 15571.920939097074
+        },
+        "PAY_AMT6": {
+            "min": 0.0,
+            "max": 527143.0,
+            "mean": 5175.568148611981,
+            "median": 1500.0,
+            "std": 17550.02364388595
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "test_index": 2505,
+    "seeds": [
+        42,
+        123,
+        2026,
+        7,
+        99
+    ],
+    "mean_r2": 0.12551052139940827,
+    "std_r2": 0.0036002962466402865,
+    "min_r2": 0.12006838389898322,
+    "max_r2": 0.12926920810749332,
+    "mean_prediction_error": 0.020915358085071122,
+    "mean_pairwise_top3_overlap": 1.0,
+    "mean_pairwise_jaccard": 1.0
+}
