@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 import plotly.express as px
+import plotly.graph_objects as go
+from threading import RLock
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'src'))
@@ -20,7 +22,7 @@ def read_json(path):
 
 @st.cache_resource
 def load_engine():
-    return ExplanationEngine()
+    return ExplanationEngine(), RLock()
 
 @st.cache_data
 def read_csv(path):
@@ -30,13 +32,48 @@ meta = read_json(A / 'feature_metadata.json')
 model = read_json(A / 'model_info.json')
 info = read_json(A / 'explainer_info.json')
 
-st.markdown('''<style>
-.block-container {max-width: 1250px; padding-top: 2rem;}
-[data-testid="stMetric"] {border: 1px solid #80808044; border-radius: 12px; padding: 15px;}
-</style>''', unsafe_allow_html=True)
-st.sidebar.title('🛡️ CreditLens')
-page = st.sidebar.radio('Navigation', ['Overview','Risk Prediction','Model Performance','Research Findings','Methodology'])
-st.sidebar.caption('Educational ML prototype • Taiwan credit card data (2005)')
+st.sidebar.markdown("### ◈ CREDITLENS")
+st.sidebar.caption("EXPLAINABLE RISK INTELLIGENCE")
+light = st.sidebar.toggle("Light appearance", value=False)
+BG, PANEL, FG, MUTED, EDGE = ("#f1f5fa", "#ffffff", "#14243a", "#52647c", "#d9e3ef") if light else ("#091321", "#111f32", "#e8f1ff", "#a3b6d0", "#263b55")
+st.markdown(f"""<style>
+.stApp {{background:{BG}; color:{FG};}}
+[data-testid="stHeader"] {{background:{BG};}}
+.block-container {{max-width:1440px;padding:2.5rem 3rem 4rem;}}
+[data-testid="stSidebar"] {{background:{PANEL};border-right:1px solid {EDGE};}}
+[data-testid="stSidebar"] * {{color:{FG};}}
+.stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp label {{color:{FG};}}
+[data-testid="stCaptionContainer"] p {{color:{MUTED};}}
+[data-testid="stMetric"] {{background:{PANEL};border:1px solid {EDGE};border-radius:16px;padding:20px;min-height:110px;box-shadow:0 8px 24px #0000000c;}}
+[data-testid="stMetricValue"] {{color:{FG};font-weight:700;}}
+[data-testid="stForm"] {{background:{PANEL};border:1px solid {EDGE};border-radius:18px;padding:24px;}}
+[data-baseweb="input"], [data-baseweb="select"] > div {{background:{PANEL};color:{FG};border-color:{EDGE};}}
+[data-baseweb="input"] input {{color:{FG};}}
+.stButton button,.stFormSubmitButton button {{border-radius:10px;font-weight:650;}}
+.stFormSubmitButton button {{background:#2563eb;color:white;border:0;min-height:48px;width:100%;}}
+.hero {{background:linear-gradient(120deg,#102849,#163d75);border:1px solid #315d91;border-radius:22px;padding:32px;margin-bottom:24px;color:#fff;}}
+.hero h1 {{color:#fff;margin:8px 0;font-size:2.4rem;line-height:1.15;}}
+.hero p {{color:#d2e5ff;margin:0;max-width:760px;}}
+.eyebrow {{font-size:11px;font-weight:700;letter-spacing:2px;color:#8ec5ff;}}
+@media(max-width:700px) {{.block-container {{padding:1.2rem;}} .hero {{padding:20px;}} .hero h1 {{font-size:1.7rem;}}}}
+</style>""",unsafe_allow_html=True)
+page = st.sidebar.radio('WORKSPACE', ['Overview','Risk Prediction','Model Performance','Research Findings','Methodology'])
+st.sidebar.divider()
+st.sidebar.caption('MODEL / XGBoost · 19 features')
+st.sidebar.caption('EXPLAINERS / LIME + Permutation SHAP')
+st.sidebar.caption('Educational research prototype · Taiwan, 2005')
+
+def hero(kicker, title, subtitle):
+    st.markdown(f'<div class="hero"><div class="eyebrow">{kicker}</div><h1>{title}</h1><p>{subtitle}</p></div>',unsafe_allow_html=True)
+
+def render_plot(fig):
+    fig.update_layout(template='plotly_white' if light else 'plotly_dark',paper_bgcolor=PANEL,plot_bgcolor=PANEL,font=dict(color=FG),margin=dict(l=20,r=20,t=35,b=20))
+    st.plotly_chart(fig,use_container_width=True,theme=None)
+
+def gauge(probability):
+    fig=go.Figure(go.Indicator(mode='gauge+number',value=probability*100,number={'suffix':'%','valueformat':'.2f'},title={'text':'Estimated default probability'},gauge={'axis':{'range':[0,100]},'bar':{'color':'#438bff'},'bgcolor':PANEL,'steps':[{'range':[0,50],'color':'#385471'},{'range':[50,100],'color':'#704553'}],'threshold':{'line':{'color':'#e9a64a','width':3},'value':50,'thickness':0.8}}))
+    fig.update_layout(height=280)
+    render_plot(fig)
 
 def figure(name):
     path = F / name
@@ -48,13 +85,19 @@ def chart(table, method):
     t['direction'] = np.where(t.importance >= 0,'Positive','Negative')
     fig = px.bar(t,x='importance',y='label',orientation='h',color='direction',color_discrete_map={'Positive':'#dc5252','Negative':'#357bc4'},hover_data=['feature','value'],labels={'importance':'Local coefficient' if method=='LIME' else 'Probability contribution','label':''})
     fig.update_layout(height=420,showlegend=False,margin=dict(l=10,r=10,t=10,b=10))
-    st.plotly_chart(fig,use_container_width=True)
+    render_plot(fig)
 
 if page == 'Overview':
-    st.title('CreditLens | Explainable Credit Risk')
-    st.write('Explore credit card default predictions and understand how the model arrives at them using LIME and SHAP.')
+    hero('01 / INTELLIGENCE OVERVIEW','Credit risk, made explainable.','Explore model predictions, understand their drivers and examine the reliability of local explanations.')
     cols = st.columns(4)
     for c,label,value in zip(cols,['Dataset observations','Financial features','Held-out observations','Selected model'],[f"{meta['dataset_rows']:,}",len(FEATURES),f"{meta['test_rows']:,}",model['model_name']]): c.metric(label,value)
+    comparison=read_csv(R/'model_comparison.csv')
+    selected_row=comparison.loc[comparison['model']==model['model_name']].iloc[0]
+    a,b,c=st.columns(3)
+    a.metric('Held-out ROC-AUC',f"{selected_row['roc_auc']:.4f}")
+    b.metric('Held-out accuracy',f"{selected_row['accuracy']:.2%}")
+    c.metric('Default recall',f"{selected_row['recall']:.2%}")
+    render_plot(px.bar(comparison.sort_values('roc_auc'),x='roc_auc',y='model',orientation='h',color_discrete_sequence=['#438bff'],labels={'roc_auc':'Held-out ROC-AUC','model':''},title='Model benchmark'))
     st.subheader('From financial profile to explanation')
     st.write('Validated inputs → Saved XGBoost model → Default probability → LIME and SHAP → Reliability diagnostics')
     st.subheader('Research highlights')
@@ -68,7 +111,7 @@ if page == 'Overview':
     st.markdown('[UCI dataset source](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients)')
 
 elif page == 'Risk Prediction':
-    st.title('Risk prediction and local explanations')
+    hero('02 / RISK WORKSPACE','Analyze a financial profile','Submit one observation to the saved model and explore the evidence behind its prediction.')
     st.caption('Enter one customer profile. All monetary amounts are in New Taiwan dollars (NT$).')
     stats=meta['feature_statistics']
     profiles={'Training medians':{f:float(stats[f]['median']) for f in FEATURES}}
@@ -97,7 +140,9 @@ elif page == 'Risk Prediction':
         try:
             if not np.isfinite(list(values.values())).all(): raise ValueError('Inputs must be finite.')
             with st.spinner('Generating LIME and SHAP explanations...'):
-                st.session_state['analysis']=(values.copy(),load_engine().explain(values))
+                engine, lock = load_engine()
+                with lock:
+                    st.session_state['analysis']=(values.copy(),engine.explain(values))
         except Exception as exc: st.error(f'Analysis failed: {exc}')
     if 'analysis' in st.session_state:
         submitted_values,res=st.session_state['analysis']
@@ -111,7 +156,8 @@ elif page == 'Risk Prediction':
         b.metric('No-default probability',f"{p['no_default_probability']:.2%}")
         c.metric('Predicted class','Default' if p['prediction'] else 'No default')
         st.caption('Classification threshold: 0.50. Probabilities are model estimates, not guaranteed outcomes.')
-        st.progress(float(p['default_probability']))
+        gauge(float(p['default_probability']))
+        st.caption('The amber marker indicates the classification threshold, not a lending recommendation.')
         left,right=st.columns(2)
         with left:
             st.subheader('LIME explanation'); chart(l['features'],'LIME')
@@ -132,42 +178,52 @@ elif page == 'Risk Prediction':
         a,b=st.columns(2); a.metric('Top-3 overlap',f"{g['top3_agreement']:.2%}")
         d=g['directional_agreement']; b.metric('Directional agreement','N/A' if d is None else f'{d:.2%}')
         st.write('Shared features: '+(', '.join(g['shared_features']) or 'None'))
+        st.caption(f"Directional matches: {g['direction_matches']} / {g['comparable_features']} comparable features")
         st.caption('Signs are compared only for nonzero shared features; LIME conditions and SHAP background contributions have different reference meanings.')
-        st.write(res['interpretation'])
+        st.info(res['interpretation'])
+        report = {'profile':submitted_values,'prediction':p,'lime':{k:v for k,v in l.items() if k!='features'},'shap':{k:v for k,v in s.items() if k!='features'},'agreement':g,'interpretation':res['interpretation']}
+        report['lime']['features']=l['features'].to_dict(orient='records')
+        report['shap']['features']=s['features'].to_dict(orient='records')
+        st.download_button('Download analysis report (JSON)',json.dumps(report,indent=2,default=str),'creditlens_analysis.json','application/json')
         st.download_button('Download submitted profile',pd.DataFrame([submitted_values]).to_csv(index=False),'credit_profile.csv','text/csv')
 
 elif page=='Model Performance':
-    st.title('Model performance')
+    hero('03 / MODEL LAB','Performance intelligence','Compare four trained models using grouped cross-validation and held-out evaluation.')
     t=read_csv(R/'model_comparison.csv')
     st.dataframe(t,hide_index=True)
-    st.plotly_chart(px.bar(t,x='model',y=['cv_roc_auc','roc_auc'],barmode='group',labels={'value':'ROC-AUC','model':'Model'}),use_container_width=True)
+    render_plot(px.bar(t,x='model',y=['cv_roc_auc','roc_auc'],barmode='group',color_discrete_sequence=['#438bff','#28b9b1'],labels={'value':'ROC-AUC','model':'Model'}))
     st.write('XGBoost was selected using training cross-validation ROC-AUC, before evaluating the held-out test set. Small differences between tree models should not be treated as statistically significant.')
     for name in ['09_roc_curves.png','10_precision_recall_curves.png','11_confusion_matrices.png','13_tuning_improvement.png','14_logistic_coefficients.png']: figure(name)
     st.subheader('Hyperparameter experiments'); st.dataframe(read_csv(R/'validation_results.csv'),hide_index=True)
 
 elif page=='Research Findings':
-    st.title('Explanation reliability experiments')
+    hero('04 / RESEARCH LAB','Explanation reliability','Explore fidelity, feature agreement, reconstruction and stability across held-out observations.')
     n=st.radio('Evaluation sample',[50,30],horizontal=True)
     s=read_json(R/'explanation_statistics.json')[f'evaluation_{n}']
     a,b,c=st.columns(3); a.metric('Mean LIME R²',f"{s['mean_lime_r2']:.4f}"); b.metric('Top-3 overlap',f"{s['mean_top3_agreement']:.2%}"); c.metric('SHAP passes',f"{s['shap_reconstruction_passes']}/{n}")
     st.dataframe(read_csv(R/f'explanation_summary_{n}.csv'))
     st.dataframe(read_csv(R/f'explanation_evaluation_{n}.csv'),hide_index=True)
     st.caption('Figures below use the full 50-observation sample.')
-    for name in ['15_lime_fidelity_distribution.png','16_lime_prediction_error.png','17_lime_prediction_comparison.png','18_shap_reconstruction_error.png','19_top3_agreement.png','20_directional_agreement.png','21_fidelity_vs_agreement.png']: figure(name)
+    tabs=st.tabs(['LIME fidelity','SHAP additivity','Agreement'])
+    with tabs[0]:
+        for name in ['15_lime_fidelity_distribution.png','16_lime_prediction_error.png','17_lime_prediction_comparison.png']: figure(name)
+    with tabs[1]: figure('18_shap_reconstruction_error.png')
+    with tabs[2]:
+        for name in ['19_top3_agreement.png','20_directional_agreement.png','21_fidelity_vs_agreement.png']: figure(name)
     st.subheader('Representative cases (50-observation sample)')
     cases=read_csv(R/'case_studies'/'selected_cases.csv'); st.dataframe(cases,hide_index=True)
     for name in ['high_fidelity_agreement','low_fidelity','explanation_disagreement']:
         st.write(name.replace('_',' ').title())
         if name=='high_fidelity_agreement': st.caption('Relatively high fidelity; no sampled case reached R² = 0.7.')
-        for method in ['lime','shap']:
+        for col,method in zip(st.columns(2),['lime','shap']):
             p=R/'case_studies'/f'{name}_{method}.png'
-            if p.exists(): st.image(str(p))
+            if p.exists(): col.image(str(p))
     st.subheader('Five-seed stability'); st.dataframe(read_csv(R/'lime_seed_stability.csv'),hide_index=True)
     figure('22_lime_seed_fidelity.png'); figure('23_lime_seed_feature_heatmap.png')
     st.info('Stable feature rankings do not establish high local fidelity. Stability was evaluated for one observation only.')
 
 else:
-    st.title('Methodology and limitations')
+    hero('05 / RESEARCH DOCUMENTATION','Methodology & limitations','Understand the experimental design, assumptions and responsible-use boundaries.')
     st.write('The UCI credit card default dataset contains 30,000 observations from Taiwan in 2005. Four demographic variables were excluded; 19 financial features remain. Identical financial profiles were grouped during splitting and cross-validation to reduce leakage.')
     st.write('Logistic Regression is the interpretable baseline. Random Forest, XGBoost and LightGBM are the black-box alternatives. Hyperparameters were selected using five-fold stratified grouped cross-validation and ROC-AUC.')
     st.write('LIME fits a weighted local linear surrogate on 5,000 perturbations. Permutation SHAP approximates feature contributions to default probability using 100 training background observations and a budget of 1,000 evaluations. SHAP additivity is not proof of causal or attribution accuracy.')
