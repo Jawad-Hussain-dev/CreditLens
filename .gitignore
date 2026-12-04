@@ -3,6 +3,9 @@
 venv/
 env/
 
+.venv311/
+artifacts_backup310/
+
 # Python cache
 __pycache__/
 *.pyc
