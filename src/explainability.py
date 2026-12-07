@@ -13,6 +13,7 @@ from config import (
     PROCESSED_DIR,
     ARTIFACTS_DIR,
     FEATURES,
+    FEATURE_LABELS,
     TARGET,
     RANDOM_STATE
 )
@@ -565,7 +566,8 @@ class ExplanationEngine:
         if not increasing.empty:
 
             names = ", ".join(
-                increasing["feature"].tolist()
+                FEATURE_LABELS.get(f, f)
+                for f in increasing["feature"].tolist()
             )
 
             messages.append(
@@ -576,7 +578,8 @@ class ExplanationEngine:
         if not decreasing.empty:
 
             names = ", ".join(
-                decreasing["feature"].tolist()
+                FEATURE_LABELS.get(f, f)
+                for f in decreasing["feature"].tolist()
             )
 
             messages.append(
